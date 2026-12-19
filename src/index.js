@@ -16,7 +16,7 @@ function arg(name, def = '') {
   const repo = arg('repo', process.env.GITHUB_REPOSITORY || '');
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { console.error('fixdossier: repo must be owner/name'); process.exit(1); }
   const outDir = arg('output_dir', '.');
-  const api = new core.Api({ token: arg('token', process.env.GITHUB_TOKEN || ''), repo, apiUrl: process.env.GITHUB_API_URL || 'https://api.github.com', maxPages: Number(arg('max_pages', '5')) });
+  const api = new core.Api({ token: arg('token', process.env.GITHUB_TOKEN || ''), repo, apiUrl: process.env.GITHUB_API_URL || 'https://api.github.com', maxPages: Number(arg('max_pages', '10')) });
   const raw = await core.collect(api);
   const rec = core.build(raw, { repo, gaps: api.gaps });
   if (arg('dump_raw')) fs.writeFileSync(arg('dump_raw'), JSON.stringify(raw));

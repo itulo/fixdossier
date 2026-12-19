@@ -98,13 +98,14 @@
     <section class="hero">
       <div class="wrap">
         <span class="badge">Free · MIT · GitHub Action</span>
-        <h1>Collect dated security-fix evidence from your GitHub history — then review it.</h1>
+        <h1>No separate fix log to maintain — security-fix evidence from the GitHub history you already have.</h1>
         <p class="lede">
           <strong style="color:var(--text);font-weight:600">fixdossier</strong> is a free GitHub Action for
           <strong style="color:var(--text);font-weight:600">evidence collection and review support</strong>,
-          not a complete security-fix inventory. It reads releases, tags, published GitHub security advisories,
-          merged Dependabot/Renovate PRs, and security-looking commits — then writes a dated fix record and a
-          support-period policy you can check before you rely on it.
+          not a complete security-fix inventory. Drop one step into your existing release or reusable workflow — no separate bookkeeping,
+          and no checkout needed in artifact mode. It reads releases, tags, published GitHub security advisories,
+          merged Dependabot/Renovate PRs, and security-looking commits, then writes a dated fix record and a
+          support-period policy to review before relying on it.
         </p>
         <div class="cta-row">
           <a class="btn btn-primary" href="https://github.com/itulo/fixdossier">Get it on GitHub</a>
@@ -171,29 +172,35 @@
     <section id="install">
       <div class="wrap">
         <p class="section-label">Install</p>
-        <h2>Drop into a workflow</h2>
+        <h2>Drop into an existing workflow</h2>
         <p class="section-intro">
-          Copy from
-          <a href="https://github.com/itulo/fixdossier/blob/main/examples/workflow.yml">examples/workflow.yml</a>.
-          Artifact mode needs only <code style="font-family:var(--mono);font-size:0.85em">contents: read</code>; commit mode needs <code style="font-family:var(--mono);font-size:0.85em">contents: write</code>.
+          Default <code style="font-family:var(--mono);font-size:0.85em">mode: artifact</code> reads the GitHub API directly — no
+          <code style="font-family:var(--mono);font-size:0.85em">actions/checkout</code> required, and only
+          <code style="font-family:var(--mono);font-size:0.85em">contents: read</code> +
+          <code style="font-family:var(--mono);font-size:0.85em">pull-requests: read</code>.
+          Pass a unique <code style="font-family:var(--mono);font-size:0.85em">artifact_name</code> in matrix or reusable workflows.
         </p>
         <div class="pre-wrap">
           <span class="lang">yaml</span>
           <button type="button" class="copy-btn" id="copy-workflow" aria-label="Copy workflow snippet">Copy</button>
 <pre id="workflow-snippet"><span class="tok-key">permissions</span>:
-  <span class="tok-key">contents</span>: write        <span class="tok-com"># commit mode; artifact mode: contents: read</span>
+  <span class="tok-key">contents</span>: read
   <span class="tok-key">pull-requests</span>: read
 <span class="tok-key">steps</span>:
-  - <span class="tok-key">uses</span>: actions/checkout@v4
-    <span class="tok-key">with</span>:
-      <span class="tok-key">ref</span>: ${{ github.event.repository.default_branch }}   <span class="tok-com"># needed for mode: commit on release-triggered runs</span>
   - <span class="tok-key">uses</span>: itulo/fixdossier@v0
     <span class="tok-key">with</span>:
       <span class="tok-key">support_period_months</span>: <span class="tok-num">24</span>
-      <span class="tok-key">eol_date</span>: <span class="tok-str">'2030-12-31'</span>
       <span class="tok-key">contact</span>: security@example.com
-      <span class="tok-key">mode</span>: commit                    <span class="tok-com"># artifact (default) | commit | none</span></pre>
+      <span class="tok-key">artifact_name</span>: security-record  <span class="tok-com"># pass a unique suffix per matrix/reusable leg</span></pre>
         </div>
+        <p class="section-intro" style="margin-top:1rem">
+          Using a shared release pipeline? See
+          <a href="https://github.com/itulo/fixdossier/blob/main/examples/reusable-workflow.yml">examples/reusable-workflow.yml</a>
+          (<code style="font-family:var(--mono);font-size:0.85em">workflow_call</code>, zero checkout).
+          Want files committed to the repo instead? See
+          <a href="https://github.com/itulo/fixdossier/blob/main/examples/workflow.yml">examples/workflow.yml</a>
+          (<code style="font-family:var(--mono);font-size:0.85em">mode: commit</code>, requires checkout and <code style="font-family:var(--mono);font-size:0.85em">contents: write</code>).
+        </p>
       </div>
     </section>
 

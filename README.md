@@ -4,16 +4,15 @@
 [![License: MIT](https://img.shields.io/github/license/itulo/fixdossier)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-fixdossier.dev-blue)](https://fixdossier.dev/docs/)
 
-A free GitHub Action that writes down what your repo already knows: **when you fixed the security issues GitHub can see, and which release shipped each fix**, plus a `SUPPORT.md` with a support-until date per release. It's engineering evidence for software makers facing the EU Product Liability Directive (EU) 2024/2853 and the Cyber Resilience Act (EU) 2024/2847. Not legal advice, not a compliance certificate, and the record can be incomplete.
+**No separate fix log to maintain — built from the GitHub history you already have.** A free GitHub Action that reads your repo's releases, tags, published advisories, merged Dependabot/Renovate PRs, and security-looking commits to write a dated fix record plus a `SUPPORT.md` with a support-until date per release. Drop one step into your existing release or reusable workflow. Engineering evidence for software makers facing the EU Product Liability Directive (EU) 2024/2853 and the Cyber Resilience Act (EU) 2024/2847. Not legal advice, not a compliance certificate, and the record can be incomplete.
 
 ![Sample output from a fixdossier v0.1.2 run on axios/axios (22 Nov 2026): summary counts and the first 5 rows of SECURITY-RECORD.md](assets/readme-sample-output-axios-v0.1.2.png)
 
-**Try it in 2 lines**: add these steps to any job whose token has `contents: read` and `pull-requests: read`:
+**Try it in 1 step** (no `actions/checkout` needed in default `mode: artifact`): add this to any job whose token has `contents: read` and `pull-requests: read`:
 ```yaml
-- uses: actions/checkout@v4
 - uses: itulo/fixdossier@v0
 ```
-→ The three files are uploaded as a build artifact named `security-record` (default `mode: artifact`). See [real sample records](https://fixdossier.dev/docs/samples/) · [examples/](examples/) · [docs](https://fixdossier.dev/docs/) · [hosted review demo, no login](https://app.fixdossier.dev/demo)
+→ The three files are uploaded as a build artifact named `security-record` (override with `artifact_name` in matrix or reusable workflows). See [real sample records](https://fixdossier.dev/docs/samples/) · [examples/](examples/) · [docs](https://fixdossier.dev/docs/) · [hosted review demo, no login](https://app.fixdossier.dev/demo)
 
 ⭐ If this is useful, a star helps others find it.
 
@@ -46,7 +45,7 @@ steps:
       contact: security@example.com
       mode: commit                    # artifact (default) | commit | none
 ```
-Full example: [`examples/workflow.yml`](examples/workflow.yml) (runs on release, weekly, and on demand).
+Examples: [`examples/reusable-workflow.yml`](examples/reusable-workflow.yml) (zero-checkout `workflow_call` drop-in for shared release pipelines) · [`examples/workflow.yml`](examples/workflow.yml) (`mode: commit` on release, weekly, and on demand).
 
 | Input | Default | Notes |
 |---|---|---|
@@ -60,6 +59,7 @@ Full example: [`examples/workflow.yml`](examples/workflow.yml) (runs on release,
 | `output_dir` | `.` | |
 | `max_pages` | `10` | 100 items/page per source |
 | `mode` | `artifact` | `artifact`, `commit` or `none` |
+| `artifact_name` | `security-record` | build artifact name in `artifact` mode; set a unique value per job/matrix leg in reusable workflows |
 | `fail_on_gaps` | `false` | fail if any source was unreadable |
 | `pro_upload` | `false` | upload `security-record.json` to fixdossier Pro via GitHub OIDC (`id-token: write`) or `pro_token` |
 | `pro_url` | `https://app.fixdossier.dev` | base URL for fixdossier Pro |

@@ -13,6 +13,7 @@ inputs:
   output_dir: { description: 'Directory for the generated files.', default: '.' }
   max_pages: { description: 'Max API pages (100 items each) per source. Raise for long histories.', default: '10' }
   mode: { description: '"artifact" (upload files), "commit" (commit them to the current branch), or "none".', default: 'artifact' }
+  artifact_name: { description: 'Name of the uploaded build artifact in artifact mode. Pass a unique value per job/matrix leg in reusable workflows.', default: 'security-record' }
   commit_message: { description: 'Commit message in commit mode.', default: 'chore: update security record [skip ci]' }
   fail_on_gaps: { description: 'Fail the step if any source could not be read.', default: 'false' }
   pro_upload: { description: 'Upload security-record.json to fixdossier Pro via GitHub OIDC (requires permissions: id-token: write) or pro_token.', default: 'false' }
@@ -47,7 +48,7 @@ runs:
     - if: inputs.mode == 'artifact'
       uses: actions/upload-artifact@v4
       with:
-        name: security-record
+        name: ${{ inputs.artifact_name || 'security-record' }}
         path: |
           ${{ steps.gen.outputs.record_file }}
           ${{ steps.gen.outputs.json_file }}

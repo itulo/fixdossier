@@ -1,0 +1,66 @@
+# Example reusable workflow: drop into a shared CI repo (e.g. alongside your release pipeline).
+# Uses mode: artifact by default — no actions/checkout step required.
+#
+# Example caller (including matrix legs, where each leg must pass a unique, artifact-safe suffix
+# using letters, numbers, hyphens, or underscores — avoid '/', '\', ':', etc.):
+#
+#   jobs:
+#     security-record:
+#       permissions:
+#         contents: read
+#         pull-requests: read
+#       strategy:
+#         matrix:
+#           target: [linux, macos]
+#       uses: your-org/shared-workflows/.github/workflows/reusable-security-record.yml@v1
+#       with:
+#         artifact_suffix: ${{ matrix.target }}
+#         support_period_months: '24'
+#         contact: security@example.com
+#
+# Note on fixdossier Pro OIDC upload: GitHub reusable-workflow permissions can only be
+# maintained or reduced. To enable pro_upload: true via OIDC, add 'id-token: write' to
+# BOTH the caller job AND the called job below (or pass a secret pro_token instead).
+name: reusable-security-record
+
+on:
+  workflow_call:
+    inputs:
+      artifact_suffix:
+        description: 'Optional unique suffix for the uploaded artifact name (required when called from a matrix or multiple times in one workflow run; avoid / or \).'
+        required: false
+        type: string
+        default: ''
+      support_period_months:
+        description: 'Months of security updates per release (SUPPORT.md).'
+        required: false
+        type: string
+        default: '12'
+      eol_date:
+        description: 'Optional end-of-life date (YYYY-MM-DD) capping every support window.'
+        required: false
+        type: string
+        default: ''
+      contact:
+        description: 'Where to report vulnerabilities (email or URL).'
+        required: false
+        type: string
+        default: ''
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    # Caller workflows must grant at least these permissions.
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Generate security-fix record
+        uses: itulo/fixdossier@v0
+        with:
+          mode: artifact
+          artifact_name: ${{ inputs.artifact_suffix != '' && format('security-record-{0}', inputs.artifact_suffix) || 'security-record' }}
+          support_period_months: ${{ inputs.support_period_months }}
+          eol_date: ${{ inputs.eol_date }}
+          contact: ${{ inputs.contact }}
+          fail_on_gaps: false

@@ -474,3 +474,20 @@ for (const f of fs.existsSync(live) ? fs.readdirSync(live).filter((x) => x.endsW
     assert.ok(core.renderRecord(r).length > 1000);
   });
 }
+
+test('renderRecord surfaces data gaps conspicuously in summary and header', () => {
+  const rec = core.build(mini, {
+    repo: 'owner/repo',
+    now: NOW,
+    gaps: ['security advisories: HTTP 403 (missing permission or rate limit) — section skipped'],
+  });
+  const md = core.renderRecord(rec);
+  assert.match(md, /> \*\*Incomplete record \(1 gap\):\*\*/);
+  assert.match(md, /\| Data gaps \(unreadable \/ truncated sources\) \| 1 \|/);
+  assert.ok(md.indexOf('Incomplete record (1 gap)') < md.indexOf('## Summary'));
+
+  const cleanRec = core.build(mini, { repo: 'owner/repo', now: NOW, gaps: [] });
+  const cleanMd = core.renderRecord(cleanRec);
+  assert.doesNotMatch(cleanMd, /Incomplete record/);
+  assert.match(cleanMd, /\| Data gaps \(unreadable \/ truncated sources\) \| 0 \|/);
+});

@@ -1,5 +1,5 @@
 # Runs fixdossier on this repository itself.
-# - push to main / workflow_dispatch: artifact mode
+# - push to main / workflow_dispatch: artifact mode (including matrix unique artifact_name check)
 # - push to the selftest-commit branch: commit mode (commits the files back to that branch)
 name: self-test
 on:
@@ -13,6 +13,9 @@ jobs:
   artifact:
     if: github.ref != 'refs/heads/selftest-commit'
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        leg: [default, reusable-smoke]
     steps:
       - uses: actions/checkout@v4
       - id: fl
@@ -22,7 +25,8 @@ jobs:
           contact: https://github.com/itulo/fixdossier/security
           output_dir: out
           mode: artifact
-      - run: echo "fixes=${{ steps.fl.outputs.fix_count }} gaps=${{ steps.fl.outputs.gap_count }}"
+          artifact_name: security-record-${{ matrix.leg }}
+      - run: echo "leg=${{ matrix.leg }} fixes=${{ steps.fl.outputs.fix_count }} gaps=${{ steps.fl.outputs.gap_count }}"
   commit:
     if: github.ref == 'refs/heads/selftest-commit'
     runs-on: ubuntu-latest

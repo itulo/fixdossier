@@ -427,13 +427,17 @@ function renderRecord(rec, { maxRows = 200 } = {}) {
   const L = [];
   L.push(`# Security record — ${rec.repo}`, '');
   L.push(`_Generated ${rec.generated_at} by fixdossier from GitHub data (releases, tags, security advisories, merged Dependabot/Renovate PRs, commit messages). Automatically compiled; review before relying on it. Not legal advice._`, '');
+  if (rec.gaps.length) {
+    L.push(`> **Incomplete record (${rec.gaps.length} gap${rec.gaps.length === 1 ? '' : 's'}):** one or more GitHub sources could not be fully read. Review [Gaps in this record](#gaps-in-this-record) below before relying on this output.`, '');
+  }
   const s = rec.summary;
   L.push('## Summary', '', `| Item | Count |`, `|---|---|`,
     `| Published GitHub security advisories | ${s.advisories} |`,
     `| Commits that look like security fixes | ${s.security_commits} |`,
     `| Merged bot dependency updates (security-flagged) | ${s.dependency_updates} (${s.security_dependency_updates}) |`,
     `| Releases | ${rec.releases.length} |`,
-    `| Fixes not yet in a release | ${s.unreleased_fixes} |`, '');
+    `| Fixes not yet in a release | ${s.unreleased_fixes} |`,
+    `| Data gaps (unreadable / truncated sources) | ${rec.gaps.length} |`, '');
   L.push('## Security fixes (newest first)', '', '| Date | Type | IDs | Fix | Shipped in | Release date | How mapped |', '|---|---|---|---|---|---|---|');
   rec.security_fixes.slice(0, maxRows).forEach((f) => {
     const tags = shippedTags(f);
